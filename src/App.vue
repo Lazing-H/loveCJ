@@ -1,4 +1,3 @@
-<!-- 代码已包含 CSS：使用 TailwindCSS , 安装 TailwindCSS 后方可看到布局样式效果 -->
 <template>
   <div class="main-container">
     <!-- 动态星空背景 -->
@@ -88,7 +87,7 @@
             </button>
           </div>
           <div class="hero-img-wrap">
-            <img src="https://bpic.588ku.com/back_list_pic/20/11/05/3a5738806f6ae0f5ec4cbaf17fc618a5.jpg"
+            <img :src="img8"
               class="hero-img"
               alt="恋爱空间"/>
           </div>
@@ -324,8 +323,33 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+// 导入图片 - Vite 会自动处理图片导入并返回 URL
+// @ts-ignore - Vite 会处理图片导入
+import cjlogo from './assets/cjlogo.jpg';
+// @ts-ignore
+import lhlogo from './assets/lhlogo.jpg';
+// @ts-ignore
+import img1 from './assets/img/1.jpg';
+// @ts-ignore
+import img2 from './assets/img/2.jpg';
+// @ts-ignore
+import img3 from './assets/img/3.jpg';
+// @ts-ignore
+import img4 from './assets/img/4.jpg';
+// @ts-ignore
+import img5 from './assets/img/5.jpg';
+// @ts-ignore
+import img6 from './assets/img/6.jpg';
+// @ts-ignore
+import img7 from './assets/img/7.jpg';
+// @ts-ignore
+import img8 from './assets/img/8.jpg';
+// @ts-ignore
+import img9 from './assets/img/9.jpg';
+
+
 const particleContainer = ref<HTMLElement | null>(null);
 const decorContainer = ref<HTMLElement | null>(null);
 const currentPage = ref('home');
@@ -333,23 +357,43 @@ const selectedPhoto = ref(null);
 
 // 头像数据
 const avatars = ref({
-  avatar1: 'https://img2.baidu.com/it/u=1978192862,2048448374&fm=253&fmt=auto&app=138&f=JPEG?w=504&h=500',
-  avatar2: 'https://img0.baidu.com/it/u=3420387428,2933740954&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500'
+  avatar1: cjlogo,
+  avatar2: lhlogo
 });
 
 // 相恋开始日期（可以修改）
-const loveStartDate = ref('2024-01-15');
+const loveStartDate = ref('2023-05-19');
 
 // 计算相恋时间
 const loveTime = computed(() => {
   const start = new Date(loveStartDate.value);
   const now = new Date();
+  
+  // 设置时间为当天的开始（00:00:00），避免时间差异影响天数计算
+  start.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
+  
   const diffTime = now.getTime() - start.getTime();
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
   
-  const years = Math.floor(diffDays / 365);
-  const months = Math.floor((diffDays % 365) / 30);
-  const days = diffDays % 30;
+  // 计算年数
+  let years = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth() - start.getMonth();
+  let days = now.getDate() - start.getDate();
+  
+  // 如果天数小于0，需要从月份借
+  if (days < 0) {
+    months--;
+    // 获取上个月的天数
+    const lastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    days += lastMonth.getDate();
+  }
+  
+  // 如果月份小于0，需要从年份借
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
   
   return {
     years,
@@ -365,33 +409,33 @@ const memoryCards = ref([
 title: '浪漫晚餐',
 description: '与你共度的每个夜晚都如此美好，烛光晚餐中的温柔时光永远铭记于心',
 date: '2024-02-14',
-image: 'https://www.keaitupian.cn/cjpic/frombd/2/253/4245211324/4252497864.jpg'
+image: img2
 },
 {
 title: '海边漫步',
 description: '漫步在金色的沙滩上，听着海浪声，牵着你的手看日落',
 date: '2024-02-10',
-image: 'https://www.keaitupian.cn/cjpic/frombd/2/253/3753039660/1666587225.jpg'
+image: img3
 },
 {
 title: '旅行时光',
 description: '和你一起探索世界的每一个角落，留下我们的足迹',
 date: '2024-01-25',
-image: 'https://ts1.tc.mm.bing.net/th/id/R-C.ed761e1e7f72595970ce2ba57a67ff22?rik=Szm7xPuOcljMYg&riu=http%3a%2f%2fdesk.fd.zol-img.com.cn%2fg5%2fM00%2f08%2f0C%2fChMkJ1bZQYyIVKNvAAeRTah7UXQAAMh0QN76tYAB5Fl439.jpg&ehk=ExKD%2bp%2fMLmeBDIvfqcCaheR2lhezO3LrWvxqmIQEmt0%3d&risl=&pid=ImgRaw&r=0'
+image: img7
 }
 ]);
 
 // 相册照片数据
 const albumPhotos = ref([
-  { title: '第一次约会', date: '2024-01-15', url: 'https://www.keaitupian.cn/cjpic/frombd/2/253/4245211324/4252497864.jpg', category: '约会' },
-  { title: '情人节', date: '2024-02-14', url: 'https://www.keaitupian.cn/cjpic/frombd/2/253/3753039660/1666587225.jpg', category: '节日' },
-  { title: '海边日落', date: '2024-02-20', url: 'https://ts1.tc.mm.bing.net/th/id/R-C.ed761e1e7f72595970ce2ba57a67ff22?rik=Szm7xPuOcljMYg&riu=http%3a%2f%2fdesk.fd.zol-img.com.cn%2fg5%2fM00%2f08%2f0C%2fChMkJ1bZQYyIVKNvAAeRTah7UXQAAMh0QN76tYAB5Fl439.jpg&ehk=ExKD%2bp%2fMLmeBDIvfqcCaheR2lhezO3LrWvxqmIQEmt0%3d&risl=&pid=ImgRaw&r=0', category: '旅行' },
-  { title: '樱花季', date: '2024-03-10', url: 'https://bpic.588ku.com/back_list_pic/20/11/05/3a5738806f6ae0f5ec4cbaf17fc618a5.jpg', category: '旅行' },
-  { title: '咖啡时光', date: '2024-03-18', url: 'https://www.keaitupian.cn/cjpic/frombd/2/253/4245211324/4252497864.jpg', category: '日常' },
-  { title: '星空下', date: '2024-03-25', url: 'https://www.keaitupian.cn/cjpic/frombd/2/253/3753039660/1666587225.jpg', category: '约会' },
-  { title: '游乐园', date: '2024-04-01', url: 'https://ts1.tc.mm.bing.net/th/id/R-C.ed761e1e7f72595970ce2ba57a67ff22?rik=Szm7xPuOcljMYg&riu=http%3a%2f%2fdesk.fd.zol-img.com.cn%2fg5%2fM00%2f08%2f0C%2fChMkJ1bZQYyIVKNvAAeRTah7UXQAAMh0QN76tYAB5Fl439.jpg&ehk=ExKD%2bp%2fMLmeBDIvfqcCaheR2lhezO3LrWvxqmIQEmt0%3d&risl=&pid=ImgRaw&r=0', category: '约会' },
-  { title: '野餐', date: '2024-04-08', url: 'https://bpic.588ku.com/back_list_pic/20/11/05/3a5738806f6ae0f5ec4cbaf17fc618a5.jpg', category: '日常' },
-  { title: '电影之夜', date: '2024-04-15', url: 'https://www.keaitupian.cn/cjpic/frombd/2/253/4245211324/4252497864.jpg', category: '约会' }
+  { title: '第一次约会', date: '2024-01-15', url: img5, category: '约会' },
+  { title: '情人节', date: '2024-02-14', url: img6, category: '节日' },
+  { title: '海边日落', date: '2024-02-20', url: img7, category: '旅行' },
+  { title: '樱花季', date: '2024-03-10', url: img8, category: '旅行' },
+  { title: '咖啡时光', date: '2024-03-18', url: img9, category: '日常' },
+  { title: '星空下', date: '2024-03-25', url: img1, category: '约会' },
+  { title: '游乐园', date: '2024-04-01', url: img2, category: '约会' },
+  { title: '野餐', date: '2024-04-08', url: img3, category: '日常' },
+  { title: '电影之夜', date: '2024-04-15', url: img4, category: '约会' }
 ]);
 
 // 相册相关状态
@@ -570,6 +614,21 @@ const startRecording = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 onMounted(() => {
+  // 调试：在控制台输出图片路径
+  console.log('图片路径检查:', {
+    cjlogo,
+    lhlogo,
+    img1,
+    img2,
+    img3,
+    img4,
+    img5,
+    img6,
+    img7,
+    img8,
+    img9
+  });
+  
 if (!particleContainer.value || !decorContainer.value) return;
 // 3D装饰几何体动画
 const decorCanvas = document.createElement('canvas');
@@ -778,7 +837,7 @@ drawParticles();
 }
 .hero-section {
   position: relative;
-  padding-top: 8rem;
+  padding-top: 7rem;
   padding-bottom: 5rem;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
@@ -834,6 +893,9 @@ drawParticles();
   transition: transform 0.5s;
   width: 100%;
   height: auto;
+  max-width: 90%;
+  display: block;
+  object-fit: cover;
 }
 .hero-img:hover {
   transform: scale(1.05);
@@ -869,6 +931,8 @@ drawParticles();
   object-fit: cover;
   border-radius: 0.75rem;
   margin-bottom: 1rem;
+  max-width: 100%;
+  display: block;
 }
 .memory-title {
   font-size: 1.25rem;
@@ -1013,6 +1077,8 @@ drawParticles();
   box-shadow: 0 8px 30px rgba(236, 72, 153, 0.4), 0 0 20px rgba(168, 85, 247, 0.3);
   transition: transform 0.3s, box-shadow 0.3s;
   animation: avatarFloat 3s ease-in-out infinite;
+  max-width: 100%;
+  display: block;
 }
 
 .avatar-left {
@@ -1269,6 +1335,8 @@ drawParticles();
   height: 100%;
   object-fit: cover;
   transition: transform 0.3s;
+  max-width: 100%;
+  display: block;
 }
 
 .album-item:hover .album-img {
@@ -1606,29 +1674,98 @@ drawParticles();
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .navbar-inner {
+    padding: 0 1rem;
+    height: 3.5rem;
+  }
+  
+  .navbar-title {
+    font-size: 1.5rem;
+  }
+  
+  .navbar-menu {
+    gap: 0.5rem;
+  }
+  
+  .nav-btn {
+    font-size: 0.875rem;
+    padding: 0.4em 1em;
+  }
+  
   .message-container {
     grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1.5rem;
   }
   
   .message-form-card {
     position: static;
+    padding: 1.5rem;
   }
   
   .album-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 1rem;
+    padding: 1rem;
   }
   
   .page-title {
     font-size: 2rem;
   }
   
+  .page-subtitle {
+    font-size: 1rem;
+  }
+  
+  .page-header {
+    padding: 2rem 1rem 1.5rem;
+  }
+  
+  .hero-section {
+    padding-top: 6rem;
+    padding-bottom: 3rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
   .hero-inner {
     grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .hero-desc {
+    font-size: 1rem;
+  }
+  
+  .hero-img {
+    width: 100%;
+    max-width: 100%;
   }
   
   .memory-cards {
     grid-template-columns: 1fr;
+    padding: 3rem 1rem;
+    gap: 1.5rem;
+  }
+  
+  .memory-card {
+    padding: 1rem;
+  }
+  
+  .memory-img {
+    height: 10rem;
+  }
+  
+  .memory-title {
+    font-size: 1.125rem;
+  }
+  
+  .memory-desc {
+    font-size: 0.875rem;
   }
   
   .love-timer-section {
@@ -1637,6 +1774,7 @@ drawParticles();
   
   .love-timer-card {
     padding: 2rem 1.5rem;
+    border-radius: 1.5rem;
   }
   
   .avatar {
@@ -1668,6 +1806,127 @@ drawParticles();
   
   .love-timer-days {
     font-size: 0.875rem;
+  }
+  
+  .love-timer-display {
+    gap: 0.25rem;
+  }
+  
+  .album-controls {
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  
+  .album-btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .add-photo-form-card,
+  .add-diary-form-card {
+    margin: 0 1rem 1.5rem;
+    padding: 1.5rem;
+  }
+  
+  .category-gallery {
+    padding: 0 1rem;
+  }
+  
+  .category-list {
+    gap: 0.5rem;
+  }
+  
+  .category-btn {
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+  }
+  
+  .diary-controls {
+    padding: 1rem;
+  }
+  
+  .diary-btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .diary-list {
+    padding: 1rem;
+    gap: 1.5rem;
+  }
+  
+  .diary-card {
+    padding: 1.5rem;
+  }
+  
+  .diary-title {
+    font-size: 1.25rem;
+  }
+  
+  .diary-content {
+    font-size: 0.875rem;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .form-submit-btn,
+  .form-cancel-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-title {
+    font-size: 1.25rem;
+  }
+  
+  .navbar-menu {
+    gap: 0.25rem;
+  }
+  
+  .nav-btn {
+    font-size: 0.75rem;
+    padding: 0.35em 0.75em;
+  }
+  
+  .hero-title {
+    font-size: 1.75rem;
+  }
+  
+  .page-title {
+    font-size: 1.75rem;
+  }
+  
+  .album-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .avatar {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .heart-icon {
+    font-size: 1.75rem;
+  }
+  
+  .timer-number {
+    font-size: 1.75rem;
+  }
+  
+  .memory-cards {
+    padding: 2rem 0.75rem;
+  }
+  
+  .love-timer-card {
+    padding: 1.5rem 1rem;
   }
 }
 </style>
